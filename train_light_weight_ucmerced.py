@@ -743,18 +743,17 @@ def main():
     )
     model.load_state_dict(checkpoint["model_state_dict"])
 
-    # Image root matches the requested format:
-    # data/edsr_data/light_weight_x{scale}/<split>/<class>/<filename>
-    #
-    # Note: running a second experiment at the same scale will replace
-    # images saved by the first experiment in this shared image folder.
+    # Keep reconstructed images inside this experiment's output directory.
+    # This prevents different semantic-weight experiments from overwriting
+    # one another and matches the semantic-sweep evaluator's expected paths:
+    # <output-dir>/reconstructions/<split>/<class>/<filename>
     experiment_name = (
         f"light_weight_semantic_x{args.scale}_{args.seed}"
         if args.semantic_loss
         else f"light_weight_x{args.scale}_{args.seed}"
     )
 
-    image_root = args.data_dir / experiment_name
+    image_root = args.output_dir / "reconstructions"
     for split, loader in (
         ("val", val_loader),
         ("test", test_loader),
